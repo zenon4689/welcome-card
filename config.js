@@ -1,2 +1,2 @@
-// 구글 시트 배포 주소(https://script.google.com/macros/s/.../exec)를 따옴표 안에 넣습니다.
-window.API_URL = '';
+// 신입생 휴대폰의 답을 MC 화면으로 전해 주는 중계 주소. 답은 암호화되어 지나가고, 저장은 MC 화면이 합니다.
+window.RELAY = 'https://ntfy.sh';

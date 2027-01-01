@@ -1,10 +1,10 @@
 # 신입생 소개 카드
 
 - `index.html`: 신입생이 QR로 열어 쓰는 소개 카드
-- `mc.html`: MC 화면 (QR 코드, 한눈에 보기, 누구일까?)
-- `config.js`: 구글 시트 배포 주소
-- `Code.gs`: 구글 시트의 Apps Script에 붙여 넣는 코드
+- `mc.html`: 답을 받아 저장하고 보여 주는 MC 화면
+- `crypto.js`: 답을 암호화하고 푸는 코드
+- `config.js`: 중계 주소
 
-응답은 이 저장소가 아니라 구글 시트에 저장됩니다. MC 비밀번호는 Apps Script 안에만 적고 여기에는 올리지 마세요.
+답은 이 저장소에 올라가지 않습니다. 휴대폰에서 암호화되어 [ntfy](https://ntfy.sh)를 거쳐 MC 화면으로 가고, MC 화면을 연 브라우저에 저장됩니다.
 
-그림 QR은 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)를 사용합니다.
+QR은 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)를 사용합니다.
