@@ -23,7 +23,7 @@ const $=i=>document.getElementById(i),KEY='welcome-card',PUB=/^[\w-]{87}$/.test(
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');const M=[['E','밖에서 충전','I','혼자 충전'],['S','현실적','N','상상력'],['T','논리 먼저','F','공감 먼저'],['J','계획형','P','즉흥형']];
 const pc=v=>MBTI_COLOR[v]?` style="--pick:var(${MBTI_COLOR[v]})"`:'';
 const two=(n,a,at,b,bt)=>`<div class="two"><label><input type="radio" name="${n}" value="${a}"><span${pc(a)}>${at}</span></label><label><input type="radio" name="${n}" value="${b}"><span${pc(b)}>${bt}</span></label></div>`;
-$('form').innerHTML=`<label class="f req"><span>이름</span><input type="text" name="name" maxlength="20" autocomplete="name" required></label>
+$('form').innerHTML=`<label class="f req"><span>이름</span><input type="text" name="name" maxlength="20" placeholder="성까지 적어 주세요" autocomplete="name" required></label>
 <fieldset><legend>내 MBTI는</legend>${M.map(([a,x,b,y],i)=>two('m'+i,a,`<b>${a}</b>${x}`,b,`<b>${b}</b>${y}`)).join('')}<p class="hint">잘 모르면 비워 두세요. 네 줄을 모두 골라야 저장돼요.</p></fieldset>
 ${CHOICE.length?`<fieldset><legend>나는 둘 중에</legend>${CHOICE.map(([k,a,b])=>two(k,a,esc(a),b,esc(b))).join('')}</fieldset>`:''}
 ${TEXT.map(([k,q,,ex])=>`<label class="f"><span>${esc(q)}</span><input type="text" name="${k}" maxlength="40" placeholder="예: ${esc(ex)}"></label>`).join('')}

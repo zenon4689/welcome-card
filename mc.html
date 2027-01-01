@@ -34,11 +34,13 @@ button.hero{width:100%;border-radius:18px;color:inherit}.hero b{font:400 clamp(9
 #info button:hover{filter:brightness(.93)}.bar button:focus-visible{outline-offset:-5px}
 dialog{width:min(880px,94vw);max-height:92vh;overflow:auto;margin:auto;color:var(--ink)}dialog::backdrop{background:#1b1433b3}
 .pn{font-size:46px;text-align:center}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0}dl div{border:2.5px solid var(--ink);border-radius:14px;padding:11px 15px}dt{font-size:16px}dd{margin:2px 0 0;font:400 23px/1.25 Jua,sans-serif}
+.nl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}.nl button{border-radius:18px;min-height:96px;font-size:34px;box-shadow:4px 4px 0 var(--ink)}
 </style></head><body>
-<header><h1>신입생 소개 카드</h1><nav role="tablist" aria-label="화면" id="nav"><button role="tab" id="t-qr" aria-controls="qr">QR 코드</button><button role="tab" id="t-board" aria-controls="board">한눈에 보기</button><button role="tab" id="t-quiz" aria-controls="quiz">누구일까?</button><button role="tab" id="t-tool" aria-controls="tool">저장과 정리</button></nav></header>
+<header><h1>신입생 소개 카드</h1><nav role="tablist" aria-label="화면" id="nav"><button role="tab" id="t-qr" aria-controls="qr">QR 코드</button><button role="tab" id="t-names" aria-controls="names">이름</button><button role="tab" id="t-board" aria-controls="board">한눈에 보기</button><button role="tab" id="t-quiz" aria-controls="quiz">누구일까?</button><button role="tab" id="t-tool" aria-controls="tool">저장과 정리</button></nav></header>
 <main>
 <p class="note" id="note" role="status" hidden></p>
 <section id="qr" role="tabpanel" aria-labelledby="t-qr" hidden><div class="card" id="qrbox"></div></section>
+<section id="names" role="tabpanel" aria-labelledby="t-names" hidden><div class="card" id="nw"></div></section>
 <section id="board" role="tabpanel" aria-labelledby="t-board" hidden><div class="grid" id="info"></div></section>
 <section id="quiz" role="tabpanel" aria-labelledby="t-quiz" hidden><div id="qz"></div></section>
 <section id="tool" role="tabpanel" aria-labelledby="t-tool" hidden><div class="card"><h2>저장과 정리</h2><p>답은 이 컴퓨터의 이 브라우저에만 저장됩니다. 연습할 때와 당일에 같은 브라우저로 이 화면을 열어 주세요.</p><p>다른 컴퓨터로 열면 QR 코드가 달라지고, 여기 모은 답은 보이지 않습니다.</p><div class="row"><button class="go" id="csv">엑셀 파일로 받기</button><button id="demo">예시로 보기</button><button id="wipe">받은 답 모두 지우기</button></div><p class="msg" id="tm" aria-live="polite"></p></div></section>
@@ -77,6 +79,9 @@ const names=()=>{$('pbox').innerHTML=`<h2>${esc(title)}</h2><div class="chips">$
 $('info').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const{f,v}=b.dataset;
  who=S.rows.filter(r=>f==='all'||(f==='mbti'?r.mbti.includes(v):TK.includes(f)?nk(r[f])===v:r[f]===v));if(!who.length)return;
  title=f==='all'?'누구의 카드를 볼까요?':`${TK.includes(f)?who[0][f]:v} ${who.length}명`;who.length>1?names():person(who[0]);$('pbox').showModal()});
+// 이름 탭: 카드를 보낸 사람이 모두 나오고, 누르면 그 사람의 카드가 열린다.
+function people(){$('nw').innerHTML=`<h2>이름을 누르면 카드가 열려요 (${S.rows.length}명)</h2>${S.rows.length?`<div class="nl">${S.rows.map((r,i)=>`<button type="button" data-r="${i}" ${col(i)}>${esc(r.name)}</button>`).join('')}</div>`:'<p class="empty">아직 온 카드가 없어요.</p>'}`}
+$('nw').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;who=[S.rows[+b.dataset.r]];person(who[0]);$('pbox').showModal()});
 $('pbox').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('pbox')||b?.hasAttribute('data-close'))$('pbox').close();else if(b?.hasAttribute('data-back'))names();else if(b)person(who[+b.dataset.p])});
 // 퀴즈 힌트: 여럿에게 맞는 답에서 한 사람만 맞는 답 순서로.
 function hints(r){const c=CHOICE.map(c=>r[c[0]]).filter(Boolean),h=Math.ceil(c.length/2);return[['나는',c.slice(0,h).join(', ')],['그리고 나는',c.slice(h).join(', ')],['내 MBTI는',r.mbti],...TEXT.slice(-5).map(t=>[t[1],r[t[0]]])].filter(x=>x[1])}
@@ -90,9 +95,9 @@ $('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 function qr(){const u=new URL('./',location.href).href+'#'+R.pub;const q=qrcode(0,'M');q.addData(u);q.make();$('qrbox').innerHTML=`<h2>휴대폰으로 찍고 소개 카드를 써 주세요</h2>${q.createSvgTag({cellSize:8,margin:24,scalable:true})}<p class="j" style="font-size:24px"><span id="cnt"></span></p><p class="url"><a href="${esc(u)}" target="_blank" rel="noopener">이 컴퓨터에서 카드 써 보기</a></p><p><button id="copy">QR 주소 복사</button></p>`;
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(u);$('copy').textContent='복사했어요'}catch(e){prompt('이 주소를 복사하세요',u)}}}
 // 새 응답은 뒤에 붙으므로, 퀴즈에서 보던 카드와 섞은 순서는 그대로 둔다.
-function put(rows){const t=JSON.stringify(rows);if(t===S.last)return;S.last=t;if(rows.length<S.rows.length){S.order=[];S.i=0;S.open=[];S.shown=false}S.rows=rows;for(let i=S.order.length;i<rows.length;i++)S.order.push(i);board();if(!$('qz').contains(document.activeElement)||!S.open.length)quiz();$('cnt').textContent=`지금까지 ${rows.length}명이 보냈어요`}
+function put(rows){const t=JSON.stringify(rows);if(t===S.last)return;S.last=t;if(rows.length<S.rows.length){S.order=[];S.i=0;S.open=[];S.shown=false}S.rows=rows;for(let i=S.order.length;i<rows.length;i++)S.order.push(i);board();people();if(!$('qz').contains(document.activeElement)||!S.open.length)quiz();$('cnt').textContent=`지금까지 ${rows.length}명이 보냈어요`}
 const note=t=>{$('note').textContent=t;$('note').hidden=!t};
-const T=['qr','board','quiz','tool'];
+const T=['qr','names','board','quiz','tool'];
 function show(){const h=location.hash.slice(1),v=T.includes(h)?h:'qr';for(const t of T){$(t).hidden=t!==v;$('t-'+t).setAttribute('aria-selected',t===v)}}
 for(const t of T)$('t-'+t).onclick=()=>{location.hash=t;show()};addEventListener('hashchange',show);
 
@@ -118,5 +123,5 @@ $('demo').onclick=()=>{S.demo=!S.demo;$('demo').textContent=S.demo?'예시 끄�
 let arm=0;$('wipe').onclick=()=>{if(!R.cards.length){$('tm').textContent='지울 답이 없어요.';return}
  if(Date.now()-arm>6000){arm=Date.now();$('tm').textContent=`받은 답 ${R.cards.length}개를 지우면 되돌릴 수 없어요. 지우려면 한 번 더 눌러 주세요.`;return}
  arm=0;for(const c of R.cards)R.gone[c.id]=c.n;R.cards=[];save();real();$('tm').textContent='모두 지웠어요. QR 코드는 그대로 쓸 수 있어요.'};
-(async()=>{try{R=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(R?.cards)for(const c of R.cards)c.data=clean(c.data);if(!R?.priv)R={...await Card.make(),cards:[],gone:{}};save();qr();show();board();quiz();real();$('cnt').textContent=`지금까지 ${R.cards.length}명이 보냈어요`;status();listen()})();
+(async()=>{try{R=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(R?.cards)for(const c of R.cards)c.data=clean(c.data);if(!R?.priv)R={...await Card.make(),cards:[],gone:{}};save();qr();show();board();people();quiz();real();$('cnt').textContent=`지금까지 ${R.cards.length}명이 보냈어요`;status();listen()})();
 }</script></body></html>
