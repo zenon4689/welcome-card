@@ -15,18 +15,17 @@ legend{float:left;width:100%;padding:0}legend,.f>span{font:400 21px/1.3 Jua,"Mal
 #send{width:100%;font-size:24px;min-height:62px;box-shadow:5px 5px 0 var(--ink)}
 .msg{color:#fff;text-align:center}#done{text-align:center;padding:34px 20px}#done h2{font-size:34px;margin-bottom:12px}#done p{margin:6px 0 20px}
 </style></head><body><main>
-<h1>신입생 소개 카드</h1><p class="sub" id="sub">쓰고 싶은 것만 다섯 개 이상 적어 주세요.<br>적은 내용은 환영회에서 함께 봐요.</p>
+<h1>신입생 소개 카드</h1><p class="sub" id="sub">고르고, 쓰고 싶은 것만 짧게 적어 주세요.<br>적은 내용은 환영회에서 함께 봐요.</p>
 <form id="form" novalidate></form>
 <div class="card" id="done" hidden><h2>잘 받았어요!</h2><p>이제 앞 화면을 봐 주세요.</p><button id="edit">고쳐 쓰기</button></div>
-</main><script src="config.js"></script><script src="crypto.js"></script><script src="mqtt.js"></script><script>{
+</main><script src="config.js"></script><script src="fields.js"></script><script src="crypto.js"></script><script src="mqtt.js"></script><script>{
 const $=i=>document.getElementById(i),KEY='welcome-card',PUB=/^[\w-]{87}$/.test(location.hash.slice(1))?location.hash.slice(1):'';
-const Q=[['into','요즘 빠져 있는 것은','방탈출, 러닝, 드라마'],['food','매일 먹을 수 있는 음식은','떡볶이'],['song','요즘 자주 듣는 노래는','노래 제목이나 가수'],['rest','쉬는 날 주로 하는 일은','낮잠, 카페 가기'],['good','은근히 잘하는 것은','사진 찍어 주기'],['year','올해 꼭 해 보고 싶은 것은','혼자 기차 여행'],['group','청년부에서 해 보고 싶은 것은','보드게임, 맛집 탐방'],['talk','나에게 이 얘기로 말 걸어 주세요','강아지 좋아해요?']];
-const M=[['E','밖에서 충전','I','혼자 충전'],['S','현실적','N','상상력'],['T','논리 먼저','F','공감 먼저'],['J','계획형','P','즉흥형']];
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');const M=[['E','밖에서 충전','I','혼자 충전'],['S','현실적','N','상상력'],['T','논리 먼저','F','공감 먼저'],['J','계획형','P','즉흥형']];
 const two=(n,a,at,b,bt)=>`<div class="two"><label><input type="radio" name="${n}" value="${a}"><span>${at}</span></label><label><input type="radio" name="${n}" value="${b}"><span>${bt}</span></label></div>`;
 $('form').innerHTML=`<label class="f req"><span>이름</span><input type="text" name="name" maxlength="20" autocomplete="name" required></label>
 <fieldset><legend>내 MBTI는</legend>${M.map(([a,x,b,y],i)=>two('m'+i,a,`<b>${a}</b>${x}`,b,`<b>${b}</b>${y}`)).join('')}<p class="hint">잘 모르면 비워 두세요. 네 줄을 모두 골라야 저장돼요.</p></fieldset>
-<fieldset><legend>나는</legend>${two('home','집이 좋아','집이 좋아','밖이 좋아','밖이 좋아')}</fieldset>
-${Q.map(q=>`<label class="f"><span>${q[1]}</span><input type="text" name="${q[0]}" maxlength="40" placeholder="예: ${q[2]}"></label>`).join('')}
+<fieldset><legend>나는 둘 중에</legend>${CHOICE.map(([k,a,b])=>two(k,a,esc(a),b,esc(b))).join('')}</fieldset>
+${TEXT.map(([k,q,,ex])=>`<label class="f"><span>${esc(q)}</span><input type="text" name="${k}" maxlength="40" placeholder="예: ${esc(ex)}"></label>`).join('')}
 <button class="go" id="send">보내기</button><p class="msg" id="msg" aria-live="polite"></p>`;
 const f=$('form'),st={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
 const s=st.get();s.id||=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -35,7 +34,7 @@ for(const[k,v]of Object.entries(s.v||{})){const e=f.elements[k];if(e)e.value=v}
 f.addEventListener('input',()=>{s.v=vals();st.set(s)});
 f.addEventListener('submit',async e=>{e.preventDefault();const v=vals(),say=t=>{$('msg').textContent=t};
  if(!v.name.trim()){say('이름을 적어 주세요.');f.elements.name.focus();return}
- const m=[0,1,2,3].map(i=>v['m'+i]||'').join('');const d={name:v.name,mbti:m.length===4?m:'',home:v.home||''};for(const q of Q)d[q[0]]=v[q[0]];
+ const m=[0,1,2,3].map(i=>v['m'+i]||'').join('');const d={name:v.name,mbti:m.length===4?m:''};for(const[k]of[...CHOICE,...TEXT])d[k]=v[k]||'';
  const n=Object.entries(d).filter(([k,x])=>k!=='name'&&x.trim()).length;if(!n){say('이름 말고 하나 이상 더 적어 주세요.');return}
  if(!PUB){say('MC 화면의 QR 코드를 다시 찍어 주세요.');return}
  $('send').disabled=true;say('보내는 중이에요.');

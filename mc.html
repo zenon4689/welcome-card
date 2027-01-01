@@ -14,12 +14,11 @@ h2{font-size:25px;margin-bottom:14px}
 .hero{background:var(--lime);display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:250px}
 button.hero{width:100%;border-radius:18px;color:inherit}.hero b{font:400 clamp(90px,13vw,150px)/1 Jua,sans-serif}.hero span{font:400 25px/1.2 Jua,sans-serif}
 .ax{display:grid;gap:13px}.ax div.bar{display:flex;height:50px;border:2.5px solid var(--ink);border-radius:13px;overflow:hidden}
-.bar button{border:0;border-radius:0;min-height:0;display:flex;align-items:center;gap:8px;padding:0 12px;white-space:nowrap;overflow:hidden;font:400 20px/1 Jua,sans-serif}.bar button+button{justify-content:flex-end;border-left:2.5px solid var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:13px 22px}.two .bar{display:flex;min-height:54px;border:2.5px solid var(--ink);border-radius:13px;overflow:hidden}.two .bar button{min-width:36%;white-space:normal;line-height:1.1}.two em{font-style:normal;white-space:nowrap}.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 18px}.tags span{border:2px solid var(--ink);border-radius:12px;padding:5px 13px;font:400 21px/1.25 Jua,sans-serif}.bar button{border:0;border-radius:0;min-height:0;display:flex;align-items:center;gap:8px;padding:0 12px;white-space:nowrap;overflow:hidden;font:400 20px/1 Jua,sans-serif}.bar button+button{justify-content:flex-end;border-left:2.5px solid var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .chips button{min-height:0;border:2px solid var(--ink);border-radius:12px;padding:6px 13px;font:400 20px/1.25 Jua,sans-serif}
 .chips .big{font-size:28px}.chips em{font-style:normal;font-size:.75em;margin-left:5px}
 .types{margin-top:16px}
-.home{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}.home button{border:2.5px solid var(--ink);border-radius:15px;padding:12px 6px}.home svg{width:min(100%,120px);height:84px}.home b{display:block;font:400 42px/1 Jua,sans-serif}
 .empty{color:#5c5478;margin:0}
 #quiz{max-width:1040px;margin:auto}
 .q{display:grid;gap:14px;margin:18px 0}
@@ -44,17 +43,18 @@ dialog{width:min(880px,94vw);max-height:92vh;overflow:auto;margin:auto;color:var
 <section id="quiz" role="tabpanel" aria-labelledby="t-quiz" hidden><div id="qz"></div></section>
 <section id="tool" role="tabpanel" aria-labelledby="t-tool" hidden><div class="card"><h2>저장과 정리</h2><p>답은 이 컴퓨터의 이 브라우저에만 저장됩니다. 연습할 때와 당일에 같은 브라우저로 이 화면을 열어 주세요.</p><p>다른 컴퓨터로 열면 QR 코드가 달라지고, 여기 모은 답은 보이지 않습니다.</p><div class="row"><button class="go" id="csv">엑셀 파일로 받기</button><button id="demo">예시로 보기</button><button id="wipe">받은 답 모두 지우기</button></div><p class="msg" id="tm" aria-live="polite"></p></div></section>
 </main><dialog id="pbox" class="card" aria-label="소개 카드"></dialog>
-<script src="config.js"></script><script src="crypto.js"></script><script src="mqtt.js"></script><script src="qrcode.js"></script><script>{
+<script src="config.js"></script><script src="fields.js"></script><script src="crypto.js"></script><script src="mqtt.js"></script><script src="qrcode.js"></script><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const F={mbti:'내 MBTI는',home:'나는 집이 좋아, 밖이 좋아',into:'요즘 빠져 있는 것은',food:'매일 먹을 수 있는 음식은',song:'요즘 자주 듣는 노래는',rest:'쉬는 날 주로 하는 일은',good:'은근히 잘하는 것은',year:'올해 꼭 해 보고 싶은 것은',group:'청년부에서 해 보고 싶은 것은',talk:'나에게 이 얘기로 말 걸어 주세요'};
-const SAMPLE=`INFP|집이 좋아|방탈출 카페|김치볶음밥|잔잔한 인디 음악|침대에서 드라마 보기|사진 찍어 주기|혼자 기차 여행|보드게임|방탈출 같이 갈래요?|예시 하나
-ENFP|밖이 좋아|러닝|떡볶이|신나는 밴드 음악|한강 걷기|처음 보는 사람과 말 트기|마라톤 10km|찬양 밴드|같이 뛸 사람?|예시 둘
-ISTJ|집이 좋아|베이킹|파스타|발라드|집 청소|계획 세우기|자격증 따기|맛집 탐방|빵집 추천해 주세요|예시 셋
-ESFJ|밖이 좋아|야구|치킨|응원가|야구장 가기|생일 챙기기|전 구장 돌기|야구장 단체 관람|어느 팀 팬이에요?|예시 넷
-INTP|집이 좋아|보드게임|라면|게임 음악|유튜브 보기|잡지식 말하기|일본 여행|보드게임|요즘 재밌는 영상 있어요?|예시 다섯
-ENTJ|밖이 좋아|클라이밍|초밥|힙합|카페에서 공부|발표하기|유럽 여행|수련회|클라이밍 해 봤어요?|예시 여섯
-ISFP|집이 좋아|뜨개질|떡볶이|잔잔한 인디 음악|낮잠 자기|그림 그리기|전시회 열 번 가기|맛집 탐방|강아지 사진 보여 드릴까요?|예시 일곱
-ESTP|밖이 좋아|러닝|돈가스|신나는 밴드 음악|친구 만나기|운전|서핑 배우기|수련회|맛집 어디 좋아해요?|예시 여덟`.split('\n').map(l=>{const v=l.split('|');return Object.fromEntries([...Object.keys(F),'name'].map((k,i)=>[k,v[i]]))});
+const F={mbti:'내 MBTI는',...Object.fromEntries(CHOICE.map(([k,a,b])=>[k,a+', '+b])),...Object.fromEntries(TEXT.map(t=>[t[0],t[1]]))},TK=TEXT.map(t=>t[0]);
+// 예시: MBTI|고르기(0은 왼쪽, 1은 오른쪽)|직접 쓰기 네 개|이름
+const SAMPLE=`INFP|011011|방탈출 카페|사진 찍어 주기|보드게임|방탈출 같이 갈래요?|예시 하나
+ENFP|111000|러닝|처음 보는 사람과 말 트기|찬양 밴드|같이 뛸 사람?|예시 둘
+ISTJ|000111|베이킹|계획 세우기|맛집 탐방|빵집 추천해 주세요|예시 셋
+ESFJ|101000|야구|생일 챙기기|야구장 단체 관람|어느 팀 팬이에요?|예시 넷
+INTP|010011|보드게임|잡지식 말하기|보드게임|요즘 재밌는 영상 있어요?|예시 다섯
+ENTJ|100000|클라이밍|발표하기|수련회|클라이밍 해 봤어요?|예시 여섯
+ISFP|011111|뜨개질|그림 그리기|맛집 탐방|강아지 사진 보여 드릴까요?|예시 일곱
+ESTP|111000|러닝|운전|수련회|맛집 어디 좋아해요?|예시 여덟`.split('\n').map(l=>{const v=l.split('|'),o={mbti:v[0],name:v.at(-1)};CHOICE.forEach((c,i)=>o[c[0]]=c[1+ +(v[1][i]||0)]);TK.forEach((k,i)=>o[k]=i<4?v[2+i]:'');return o});
 const S={rows:[],order:[],i:0,open:[],shown:false,last:'',demo:false};
 const C=['--pink','--yel','--mint','--sky','--org','--lime'],col=i=>`style="background:var(${C[i%6]})"`;
 
@@ -65,29 +65,30 @@ const mb=()=>S.rows.map(r=>(r.mbti.toUpperCase().match(/[EI][SN][TF][JP]/)||[])[
 function board(){const m=mb(),ax=[['I','E','--sky','--pink'],['N','S','--yel','--mint'],['F','T','--pink','--sky'],['P','J','--lime','--org']];
  const bar=ax.map(([a,b,ca,cb],i)=>{const x=m.filter(t=>t[i]===a).length,y=m.length-x;return`<div class="bar"><button ${at('mbti',a)} style="flex:${x} 1 0;${x?'min-width:76px':'display:none'};background:var(${ca})">${a} ${x}명</button><button ${at('mbti',b)} style="flex:${y} 1 0;${y?'min-width:76px':'display:none'};background:var(${cb});${x?'':'border:0'}">${b} ${y}명</button></div>`}).join('');
  const t={};m.forEach(x=>t[x]=(t[x]||0)+1);
- const home=S.rows.filter(r=>/집/.test(r.home)).length,out=S.rows.filter(r=>/밖/.test(r.home)&&!/집/.test(r.home)).length;
  const box=(cls,h,b)=>`<div class="card ${cls}"><h2>${h}</h2>${b}</div>`;
  $('info').innerHTML=`<button ${at('all','')} class="card hero w4"><span>오늘 만난</span><b>${S.rows.length}</b><span>명의 새 친구</span></button>`
  +box('w8','우리의 MBTI',m.length?`<div class="ax">${bar}</div><div class="chips types">${Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([k,n],i)=>`<button ${at('mbti',k)} ${col(i)}>${k}${n>1?`<em>${n}명</em>`:''}</button>`).join('')}</div>`:'<p class="empty">아직 답이 없어요.</p>')
- +box('w4','집이 좋아, 밖이 좋아',`<div class="home"><button ${at('home','집')} style="background:var(--yel)"><svg viewBox="0 0 120 84" aria-hidden="true"><path d="M60 8 14 44h12v32h68V44h12z" fill="#fff" stroke="#1b1433" stroke-width="4" stroke-linejoin="round"/><path d="M50 76V54h20v22z" fill="#ff8a3d" stroke="#1b1433" stroke-width="4"/></svg><b>${home}</b>집</button><button ${at('home','밖')} style="background:var(--sky)"><svg viewBox="0 0 120 84" aria-hidden="true"><circle cx="90" cy="20" r="12" fill="#ffd02e" stroke="#1b1433" stroke-width="4"/><path d="M6 76 42 24l22 30 12-14 38 36z" fill="#3fe0b5" stroke="#1b1433" stroke-width="4" stroke-linejoin="round"/></svg><b>${out}</b>밖</button></div>`)
- +box('w8','요즘 여기에 빠져 있어요',chips('into'))+box('','매일 먹을 수 있어요',chips('food',1))+box('','쉬는 날에는',chips('rest',3))+box('','자주 듣는 노래',chips('song',2))+box('','은근히 잘해요',chips('good',4))+box('','올해 꼭 해 볼 거예요',chips('year',5))+box('','청년부에서 같이 해요',chips('group'));}
+ +box('w12','나는 이쪽이 좋아요',`<div class="two">${CHOICE.map(([k,a,b],i)=>{const x=S.rows.filter(r=>r[k]===a).length,y=S.rows.filter(r=>r[k]===b).length,c=(v,n,j)=>`<button ${at(k,v)} style="flex:${n} 1 0;${n?'':'display:none;'}background:var(${C[(i*2+j)%6]})">${esc(v)} <em>${n}명</em></button>`;return x+y?`<div class="bar">${c(a,x,0)}${c(b,y,1)}</div>`:`<p class="empty">${esc(a)}, ${esc(b)}: 아직 답이 없어요.</p>`}).join('')}</div>`)
+ +TEXT.map(([k,,h],i)=>box('',esc(h),chips(k,i))).join('')}
 // 항목을 누르면 그 답을 쓴 사람의 카드를 연다. 여러 명이면 이름부터 고른다.
 let who=[],title='';
-const person=r=>{$('pbox').innerHTML=`<h2 class="pn">${esc(r.name)}</h2><dl>${Object.keys(F).filter(k=>r[k]).map((k,i)=>`<div ${col(i)}><dt>${k==='home'?'나는':F[k]}</dt><dd>${esc(r[k])}</dd></div>`).join('')}</dl><div class="row">${who.length>1?'<button data-back>다른 사람 보기</button>':''}<button class="go" data-close>닫기</button></div>`;$('pbox').scrollTop=0};
+const person=r=>{$('pbox').innerHTML=`<h2 class="pn">${esc(r.name)}</h2><p class="tags">${['mbti',...CHOICE.map(c=>c[0])].filter(k=>r[k]).map((k,i)=>`<span ${col(i)}>${esc(r[k])}</span>`).join('')}</p><dl>${TEXT.filter(t=>r[t[0]]).map((t,i)=>`<div ${col(i+1)}><dt>${esc(t[1])}</dt><dd>${esc(r[t[0]])}</dd></div>`).join('')}</dl><div class="row">${who.length>1?'<button data-back>다른 사람 보기</button>':''}<button class="go" data-close>닫기</button></div>`;$('pbox').scrollTop=0};
 const names=()=>{$('pbox').innerHTML=`<h2>${esc(title)}</h2><div class="chips">${who.map((r,i)=>`<button class="big" data-p="${i}" ${col(i)}>${esc(r.name)}</button>`).join('')}</div><div class="row"><button class="go" data-close>닫기</button></div>`};
 $('info').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const{f,v}=b.dataset;
- who=S.rows.filter(r=>f==='all'||(f==='mbti'||f==='home'?r[f].includes(v):nk(r[f])===v));if(!who.length)return;
- title=f==='all'?'누구의 카드를 볼까요?':`${f==='home'?v+'이 좋아':f==='mbti'?v:who[0][f]} ${who.length}명`;who.length>1?names():person(who[0]);$('pbox').showModal()});
+ who=S.rows.filter(r=>f==='all'||(f==='mbti'?r.mbti.includes(v):TK.includes(f)?nk(r[f])===v:r[f]===v));if(!who.length)return;
+ title=f==='all'?'누구의 카드를 볼까요?':`${TK.includes(f)?who[0][f]:v} ${who.length}명`;who.length>1?names():person(who[0]);$('pbox').showModal()});
 $('pbox').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('pbox')||b?.hasAttribute('data-close'))$('pbox').close();else if(b?.hasAttribute('data-back'))names();else if(b)person(who[+b.dataset.p])});
-function pick(r){const order=['year','rest','good','song','food','into','group','home','mbti','talk'];return order.filter(k=>r[k]).slice(0,5)}
+// 퀴즈 힌트: 여럿에게 맞는 답에서 한 사람만 맞는 답 순서로.
+function hints(r){const c=CHOICE.map(c=>r[c[0]]).filter(Boolean),h=Math.ceil(c.length/2);return[['나는',c.slice(0,h).join(', ')],['그리고 나는',c.slice(h).join(', ')],['내 MBTI는',r.mbti],...TEXT.map(t=>[t[1],r[t[0]]])].filter(x=>x[1]).slice(0,6)}
 function quiz(){const n=S.rows.length;if(!n){$('qz').innerHTML='<div class="card"><p class="empty">아직 응답이 없어요.</p></div>';return}
- const r=S.rows[S.order[S.i]],ks=pick(r);
- $('qz').innerHTML=`<div class="card"><h2>이 카드의 주인공은? <span>(${S.i+1}/${n})</span></h2><div class="q">${ks.map((k,i)=>`<button data-k="${i}" ${S.open.includes(i)?col(i):''}>${S.open.includes(i)?`${F[k]}<strong>${esc(r[k])}</strong>`:`힌트 ${i+1} 열기`}</button>`).join('')}</div>${S.shown?`<div class="card name">${esc(r.name||'이름을 안 적었어요')}</div>`:''}<div class="row"><button id="rev" class="go">${S.shown?'이름 가리기':'이름 보기'}</button><button id="prev" ${S.i?'':'disabled'}>이전 카드</button><button id="next" ${S.i<n-1?'':'disabled'}>다음 카드</button><button id="mix">카드 섞기</button></div></div>`}
+ const r=S.rows[S.order[S.i]],ks=hints(r);
+ $('qz').innerHTML=`<div class="card"><h2>이 카드의 주인공은? <span>(${S.i+1}/${n})</span></h2><div class="q">${ks.map(([q,v],i)=>`<button data-k="${i}" ${S.open.includes(i)?col(i):''}>${S.open.includes(i)?`${esc(q)}<strong>${esc(v)}</strong>`:`힌트 ${i+1} 열기`}</button>`).join('')}</div>${S.shown?`<div class="card name">${esc(r.name||'이름을 안 적었어요')}</div>`:''}<div class="row"><button id="rev" class="go">${S.shown?'이름 가리기':'이름 보기'}</button><button id="prev" ${S.i?'':'disabled'}>이전 카드</button><button id="next" ${S.i<n-1?'':'disabled'}>다음 카드</button><button id="mix">카드 섞기</button></div></div>`}
 
 $('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,k=b.dataset.k;
  if(k!==undefined){if(!S.open.includes(+k))S.open.push(+k)}else if(id==='rev')S.shown=!S.shown;else{if(id==='mix'){S.order=S.order.map(r=>[Math.random(),r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);S.i=0}else S.i+=id==='next'?1:-1;S.open=[];S.shown=false}
  quiz();(id&&$(id)&&!$(id).disabled?$(id):$('qz').querySelector(k!==undefined?`[data-k="${k}"]`:'button')).focus()});
-function qr(){const u=new URL('./',location.href).href+'#'+R.pub;const q=qrcode(0,'M');q.addData(u);q.make();$('qrbox').innerHTML=`<h2>휴대폰으로 찍고 소개 카드를 써 주세요</h2>${q.createSvgTag({cellSize:8,margin:24,scalable:true})}<p class="j" style="font-size:24px"><span id="cnt"></span></p><p class="url"><a href="${esc(u)}" target="_blank" rel="noopener">이 컴퓨터에서 카드 써 보기</a></p>`}
+function qr(){const u=new URL('./',location.href).href+'#'+R.pub;const q=qrcode(0,'M');q.addData(u);q.make();$('qrbox').innerHTML=`<h2>휴대폰으로 찍고 소개 카드를 써 주세요</h2>${q.createSvgTag({cellSize:8,margin:24,scalable:true})}<p class="j" style="font-size:24px"><span id="cnt"></span></p><p class="url"><a href="${esc(u)}" target="_blank" rel="noopener">이 컴퓨터에서 카드 써 보기</a></p><p><button id="copy">QR 주소 복사</button></p>`;
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(u);$('copy').textContent='복사했어요'}catch(e){prompt('이 주소를 복사하세요',u)}}}
 // 새 응답은 뒤에 붙으므로, 퀴즈에서 보던 카드와 섞은 순서는 그대로 둔다.
 function put(rows){const t=JSON.stringify(rows);if(t===S.last)return;S.last=t;if(rows.length<S.rows.length){S.order=[];S.i=0;S.open=[];S.shown=false}S.rows=rows;for(let i=S.order.length;i<rows.length;i++)S.order.push(i);board();if(!$('qz').contains(document.activeElement)||!S.open.length)quiz();$('cnt').textContent=`지금까지 ${rows.length}명이 보냈어요`}
 const note=t=>{$('note').textContent=t;$('note').hidden=!t};
@@ -99,7 +100,7 @@ for(const t of T)$('t-'+t).onclick=()=>{location.hash=t;show()};addEventListener
 const KEY='welcome-mc';let R,saved=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(R));saved=true}catch(e){saved=false}};
 const real=()=>{if(!S.demo)put(R.cards.map(c=>c.data))};
-const clean=d=>{const o={};for(const k of['name',...Object.keys(F)])o[k]=String(d[k]??'').replace(/\s+/g,' ').trim().slice(0,40);if(!/^[EI][SN][TF][JP]$/.test(o.mbti))o.mbti='';if(!['집이 좋아','밖이 좋아'].includes(o.home))o.home='';return o};
+const clean=d=>{const o={};for(const k of['name',...Object.keys(F)])o[k]=String(d[k]??'').replace(/\s+/g,' ').trim().slice(0,40);if(!/^[EI][SN][TF][JP]$/.test(o.mbti))o.mbti='';for(const[k,a,b]of CHOICE)if(o[k]!==a&&o[k]!==b)o[k]='';return o};
 async function take(text){let x;try{x=await Card.open(R.priv,text)}catch(e){return}
  if(!/^[0-9a-f]{24}$/.test(x.id)||!x.data||!Number.isInteger(x.n)||x.n<=(R.gone[x.id]||0))return;const data=clean(x.data);if(!data.name)return;
  const c=R.cards.find(c=>c.id===x.id);if(c){if(x.n<=c.n)return;c.n=x.n;c.data=data}else{if(R.cards.length>=300)return;R.cards.push({id:x.id,n:x.n,data})}save();real();status()}
@@ -117,5 +118,5 @@ $('demo').onclick=()=>{S.demo=!S.demo;$('demo').textContent=S.demo?'예시 끄�
 let arm=0;$('wipe').onclick=()=>{if(!R.cards.length){$('tm').textContent='지울 답이 없어요.';return}
  if(Date.now()-arm>6000){arm=Date.now();$('tm').textContent=`받은 답 ${R.cards.length}개를 지우면 되돌릴 수 없어요. 지우려면 한 번 더 눌러 주세요.`;return}
  arm=0;for(const c of R.cards)R.gone[c.id]=c.n;R.cards=[];save();real();$('tm').textContent='모두 지웠어요. QR 코드는 그대로 쓸 수 있어요.'};
-(async()=>{try{R=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!R?.priv)R={...await Card.make(),cards:[],gone:{}};save();qr();show();board();quiz();real();$('cnt').textContent=`지금까지 ${R.cards.length}명이 보냈어요`;status();listen()})();
+(async()=>{try{R=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(R?.cards)for(const c of R.cards)c.data=clean(c.data);if(!R?.priv)R={...await Card.make(),cards:[],gone:{}};save();qr();show();board();quiz();real();$('cnt').textContent=`지금까지 ${R.cards.length}명이 보냈어요`;status();listen()})();
 }</script></body></html>
