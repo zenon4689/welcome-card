@@ -1,0 +1,13 @@
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#1b1433;--vio:#5b2ee5;--pink:#ff7db8;--sky:#5cc8ff;--yel:#ffd02e;--mint:#3fe0b5;--lime:#d4ff3a;--org:#ff8a3d}
+body{margin:0;color-scheme:light;background:var(--vio) linear-gradient(#ffffff26 1px,transparent 1px) 0 0/100% 64px;color:var(--ink);font:500 17px/1.5 "Gothic A1","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip;min-height:100vh;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,button,legend,.j{font-family:Jua,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-weight:400;line-height:1.2;margin:0}
+button{font-size:18px;min-height:46px;padding:8px 18px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-selected=true],button.go{background:var(--lime)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--org);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:20px}
+input[type=text],input[type=password]{width:100%;font:500 17px/1.5 "Gothic A1","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:11px 13px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.msg{min-height:1.5em;margin:10px 0 0;font-weight:700}
