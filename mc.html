@@ -47,14 +47,14 @@ dialog{width:min(880px,94vw);max-height:92vh;overflow:auto;margin:auto;color:var
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const F={mbti:'내 MBTI는',...Object.fromEntries(CHOICE.map(([k,a,b])=>[k,a+', '+b])),...Object.fromEntries(TEXT.map(t=>[t[0],t[1]]))},TK=TEXT.map(t=>t[0]);
 // 예시: MBTI|고르기(0은 왼쪽, 1은 오른쪽)|직접 쓰기|이름
-const SAMPLE=`INFP||김치볶음밥|제주도|침대에서 드라마 보기|방탈출 카페|사진 찍어 주기|보드게임|혼자 기차 여행|만화가|예시 하나
-ENFP||떡볶이|부산|한강 달리기|러닝|처음 보는 사람과 말 트기|찬양 밴드|마라톤 10km|가수|예시 둘
-ISTJ||파스타|일본|집 청소|베이킹|계획 세우기|맛집 탐방|자격증 따기|선생님|예시 셋
-ESFJ||치킨|부산|야구장 가기|야구|생일 챙기기|야구장 단체 관람|전 구장 돌기|야구 선수|예시 넷
-INTP||라면|아이슬란드|코인노래방|보드게임|잡지식 말하기|보드게임|일본 여행|공룡 박사|예시 다섯
-ENTJ||초밥|스위스|운동하기|클라이밍|발표하기|수련회|유럽 여행|대통령|예시 여섯
-ISFP||떡볶이|제주도|낮잠 자기|뜨개질|그림 그리기|맛집 탐방|전시회 열 번 가기|화가|예시 일곱
-ESTP||돈가스|제주도|코인노래방|러닝|운전|수련회|서핑 배우기|경찰|예시 여덟`.split('\n').map(l=>{const v=l.split('|'),o={mbti:v[0],name:v.at(-1)};CHOICE.forEach((c,i)=>o[c[0]]=c[1+ +(v[1][i]||0)]);TK.forEach((k,i)=>o[k]=v.slice(2,-1)[i]||'');return o});
+const SAMPLE=`INFP||김치볶음밥|제주도|침대에서 드라마 보기|방탈출 카페|혼자 기차 여행|만화가|예시 하나
+ENFP||떡볶이|부산|한강 달리기|러닝|마라톤 10km|가수|예시 둘
+ISTJ||파스타|일본|집 청소|베이킹|자격증 따기|선생님|예시 셋
+ESFJ||치킨|부산|야구장 가기|야구|전 구장 돌기|야구 선수|예시 넷
+INTP||라면|아이슬란드|코인노래방|보드게임|일본 여행|공룡 박사|예시 다섯
+ENTJ||초밥|스위스|운동하기|클라이밍|유럽 여행|대통령|예시 여섯
+ISFP||떡볶이|제주도|낮잠 자기|뜨개질|전시회 열 번 가기|화가|예시 일곱
+ESTP||돈가스|제주도|코인노래방|러닝|서핑 배우기|경찰|예시 여덟`.split('\n').map(l=>{const v=l.split('|'),o={mbti:v[0],name:v.at(-1)};CHOICE.forEach((c,i)=>o[c[0]]=c[1+ +(v[1][i]||0)]);TK.forEach((k,i)=>o[k]=v.slice(2,-1)[i]||'');return o});
 const S={rows:[],order:[],i:0,open:[],shown:false,last:'',demo:false};
 const C=['--pink','--yel','--mint','--sky','--org','--lime'],col=i=>`style="background:var(${C[i%6]})"`;
 
