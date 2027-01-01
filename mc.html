@@ -46,15 +46,15 @@ dialog{width:min(880px,94vw);max-height:92vh;overflow:auto;margin:auto;color:var
 <script src="config.js"></script><script src="fields.js"></script><script src="crypto.js"></script><script src="mqtt.js"></script><script src="qrcode.js"></script><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const F={mbti:'내 MBTI는',...Object.fromEntries(CHOICE.map(([k,a,b])=>[k,a+', '+b])),...Object.fromEntries(TEXT.map(t=>[t[0],t[1]]))},TK=TEXT.map(t=>t[0]);
-// 예시: MBTI|고르기(0은 왼쪽, 1은 오른쪽)|직접 쓰기 세 개|이름
-const SAMPLE=`INFP|011011|방탈출 카페|사진 찍어 주기|보드게임|예시 하나
-ENFP|111000|러닝|처음 보는 사람과 말 트기|찬양 밴드|예시 둘
-ISTJ|000111|베이킹|계획 세우기|맛집 탐방|예시 셋
-ESFJ|101000|야구|생일 챙기기|야구장 단체 관람|예시 넷
-INTP|010011|보드게임|잡지식 말하기|보드게임|예시 다섯
-ENTJ|100000|클라이밍|발표하기|수련회|예시 여섯
-ISFP|011111|뜨개질|그림 그리기|맛집 탐방|예시 일곱
-ESTP|111000|러닝|운전|수련회|예시 여덟`.split('\n').map(l=>{const v=l.split('|'),o={mbti:v[0],name:v.at(-1)};CHOICE.forEach((c,i)=>o[c[0]]=c[1+ +(v[1][i]||0)]);TK.forEach((k,i)=>o[k]=i<3?v[2+i]:'');return o});
+// 예시: MBTI|고르기(0은 왼쪽, 1은 오른쪽)|직접 쓰기|이름
+const SAMPLE=`INFP||김치볶음밥|제주도|침대에서 드라마 보기|방탈출 카페|사진 찍어 주기|보드게임|혼자 기차 여행|만화가|예시 하나
+ENFP||떡볶이|부산|한강 달리기|러닝|처음 보는 사람과 말 트기|찬양 밴드|마라톤 10km|가수|예시 둘
+ISTJ||파스타|일본|집 청소|베이킹|계획 세우기|맛집 탐방|자격증 따기|선생님|예시 셋
+ESFJ||치킨|부산|야구장 가기|야구|생일 챙기기|야구장 단체 관람|전 구장 돌기|야구 선수|예시 넷
+INTP||라면|아이슬란드|코인노래방|보드게임|잡지식 말하기|보드게임|일본 여행|공룡 박사|예시 다섯
+ENTJ||초밥|스위스|운동하기|클라이밍|발표하기|수련회|유럽 여행|대통령|예시 여섯
+ISFP||떡볶이|제주도|낮잠 자기|뜨개질|그림 그리기|맛집 탐방|전시회 열 번 가기|화가|예시 일곱
+ESTP||돈가스|제주도|코인노래방|러닝|운전|수련회|서핑 배우기|경찰|예시 여덟`.split('\n').map(l=>{const v=l.split('|'),o={mbti:v[0],name:v.at(-1)};CHOICE.forEach((c,i)=>o[c[0]]=c[1+ +(v[1][i]||0)]);TK.forEach((k,i)=>o[k]=v.slice(2,-1)[i]||'');return o});
 const S={rows:[],order:[],i:0,open:[],shown:false,last:'',demo:false};
 const C=['--pink','--yel','--mint','--sky','--org','--lime'],col=i=>`style="background:var(${C[i%6]})"`;
 
@@ -69,7 +69,7 @@ function board(){const m=mb(),ax=['IE','NS','FT','PJ'].map(([a,b])=>[a,b,MBTI_CO
  $('info').innerHTML=`<button ${at('all','')} class="card hero w4"><span>오늘 만난</span><b>${S.rows.length}</b><span>명의 새 친구</span></button>`
  +box('w8','우리의 MBTI',m.length?`<div class="ax">${bar}</div><div class="chips types">${Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([k,n],i)=>`<button ${at('mbti',k)} ${col(i)}>${k}${n>1?`<em>${n}명</em>`:''}</button>`).join('')}</div>`:'<p class="empty">아직 답이 없어요.</p>')
  +(CHOICE.length?box('w12','나는 이쪽이 좋아요',`<div class="two">${CHOICE.map(([k,a,b],i)=>{const x=S.rows.filter(r=>r[k]===a).length,y=S.rows.filter(r=>r[k]===b).length,c=(v,n,j)=>`<button ${at(k,v)} style="flex:${n} 1 0;${n?'':'display:none;'}background:var(${C[(i*2+j)%6]})">${esc(v)} <em>${n}명</em></button>`;return x+y?`<div class="bar">${c(a,x,0)}${c(b,y,1)}</div>`:`<p class="empty">${esc(a)}, ${esc(b)}: 아직 답이 없어요.</p>`}).join('')}</div>`):'')
- +TEXT.map(([k,,h],i)=>box('w4',esc(h),chips(k,i))).join('')}
+ +TEXT.map(([k,,h],i)=>box(i<TEXT.length-TEXT.length%3?'w4':TEXT.length%3===1?'w12':'',esc(h),chips(k,i))).join('')}
 // 항목을 누르면 그 답을 쓴 사람의 카드를 연다. 여러 명이면 이름부터 고른다.
 let who=[],title='';
 const person=r=>{$('pbox').innerHTML=`<h2 class="pn">${esc(r.name)}</h2><p class="tags">${['mbti',...CHOICE.map(c=>c[0])].filter(k=>r[k]).map((k,i)=>`<span ${col(i)}>${esc(r[k])}</span>`).join('')}</p><dl>${TEXT.filter(t=>r[t[0]]).map((t,i)=>`<div ${col(i+1)}><dt>${esc(t[1])}</dt><dd>${esc(r[t[0]])}</dd></div>`).join('')}</dl><div class="row">${who.length>1?'<button data-back>다른 사람 보기</button>':''}<button class="go" data-close>닫기</button></div>`;$('pbox').scrollTop=0};
@@ -79,7 +79,7 @@ $('info').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!
  title=f==='all'?'누구의 카드를 볼까요?':`${TK.includes(f)?who[0][f]:v} ${who.length}명`;who.length>1?names():person(who[0]);$('pbox').showModal()});
 $('pbox').addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===$('pbox')||b?.hasAttribute('data-close'))$('pbox').close();else if(b?.hasAttribute('data-back'))names();else if(b)person(who[+b.dataset.p])});
 // 퀴즈 힌트: 여럿에게 맞는 답에서 한 사람만 맞는 답 순서로.
-function hints(r){const c=CHOICE.map(c=>r[c[0]]).filter(Boolean),h=Math.ceil(c.length/2);return[['나는',c.slice(0,h).join(', ')],['그리고 나는',c.slice(h).join(', ')],['내 MBTI는',r.mbti],...TEXT.map(t=>[t[1],r[t[0]]])].filter(x=>x[1]).slice(0,6)}
+function hints(r){const c=CHOICE.map(c=>r[c[0]]).filter(Boolean),h=Math.ceil(c.length/2);return[['나는',c.slice(0,h).join(', ')],['그리고 나는',c.slice(h).join(', ')],['내 MBTI는',r.mbti],...TEXT.slice(-5).map(t=>[t[1],r[t[0]]])].filter(x=>x[1])}
 function quiz(){const n=S.rows.length;if(!n){$('qz').innerHTML='<div class="card"><p class="empty">아직 응답이 없어요.</p></div>';return}
  const r=S.rows[S.order[S.i]],ks=hints(r);
  $('qz').innerHTML=`<div class="card"><h2>이 카드의 주인공은? <span>(${S.i+1}/${n})</span></h2><div class="q">${ks.map(([q,v],i)=>`<button data-k="${i}" ${S.open.includes(i)?col(i):''}>${S.open.includes(i)?`${esc(q)}<strong>${esc(v)}</strong>`:`힌트 ${i+1} 열기`}</button>`).join('')}</div>${S.shown?`<div class="card name">${esc(r.name||'이름을 안 적었어요')}</div>`:''}<div class="row"><button id="rev" class="go">${S.shown?'이름 가리기':'이름 보기'}</button><button id="prev" ${S.i?'':'disabled'}>이전 카드</button><button id="next" ${S.i<n-1?'':'disabled'}>다음 카드</button><button id="mix">카드 섞기</button></div></div>`}
