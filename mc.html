@@ -46,15 +46,15 @@ dialog{width:min(880px,94vw);max-height:92vh;overflow:auto;margin:auto;color:var
 <script src="config.js"></script><script src="fields.js"></script><script src="crypto.js"></script><script src="mqtt.js"></script><script src="qrcode.js"></script><script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const F={mbti:'내 MBTI는',...Object.fromEntries(CHOICE.map(([k,a,b])=>[k,a+', '+b])),...Object.fromEntries(TEXT.map(t=>[t[0],t[1]]))},TK=TEXT.map(t=>t[0]);
-// 예시: MBTI|고르기(0은 왼쪽, 1은 오른쪽)|직접 쓰기 네 개|이름
-const SAMPLE=`INFP|011011|방탈출 카페|사진 찍어 주기|보드게임|방탈출 같이 갈래요?|예시 하나
-ENFP|111000|러닝|처음 보는 사람과 말 트기|찬양 밴드|같이 뛸 사람?|예시 둘
-ISTJ|000111|베이킹|계획 세우기|맛집 탐방|빵집 추천해 주세요|예시 셋
-ESFJ|101000|야구|생일 챙기기|야구장 단체 관람|어느 팀 팬이에요?|예시 넷
-INTP|010011|보드게임|잡지식 말하기|보드게임|요즘 재밌는 영상 있어요?|예시 다섯
-ENTJ|100000|클라이밍|발표하기|수련회|클라이밍 해 봤어요?|예시 여섯
-ISFP|011111|뜨개질|그림 그리기|맛집 탐방|강아지 사진 보여 드릴까요?|예시 일곱
-ESTP|111000|러닝|운전|수련회|맛집 어디 좋아해요?|예시 여덟`.split('\n').map(l=>{const v=l.split('|'),o={mbti:v[0],name:v.at(-1)};CHOICE.forEach((c,i)=>o[c[0]]=c[1+ +(v[1][i]||0)]);TK.forEach((k,i)=>o[k]=i<4?v[2+i]:'');return o});
+// 예시: MBTI|고르기(0은 왼쪽, 1은 오른쪽)|직접 쓰기 세 개|이름
+const SAMPLE=`INFP|011011|방탈출 카페|사진 찍어 주기|보드게임|예시 하나
+ENFP|111000|러닝|처음 보는 사람과 말 트기|찬양 밴드|예시 둘
+ISTJ|000111|베이킹|계획 세우기|맛집 탐방|예시 셋
+ESFJ|101000|야구|생일 챙기기|야구장 단체 관람|예시 넷
+INTP|010011|보드게임|잡지식 말하기|보드게임|예시 다섯
+ENTJ|100000|클라이밍|발표하기|수련회|예시 여섯
+ISFP|011111|뜨개질|그림 그리기|맛집 탐방|예시 일곱
+ESTP|111000|러닝|운전|수련회|예시 여덟`.split('\n').map(l=>{const v=l.split('|'),o={mbti:v[0],name:v.at(-1)};CHOICE.forEach((c,i)=>o[c[0]]=c[1+ +(v[1][i]||0)]);TK.forEach((k,i)=>o[k]=i<3?v[2+i]:'');return o});
 const S={rows:[],order:[],i:0,open:[],shown:false,last:'',demo:false};
 const C=['--pink','--yel','--mint','--sky','--org','--lime'],col=i=>`style="background:var(${C[i%6]})"`;
 
@@ -62,14 +62,14 @@ const nk=v=>v.toLowerCase().replace(/\s+/g,''),at=(k,v)=>`type="button" data-f="
 function groups(k){const m=new Map;for(const r of S.rows){const v=r[k];if(!v)continue;const key=nk(v);m.has(key)?m.get(key).n++:m.set(key,{v,n:1})}return[...m.values()].sort((a,b)=>b.n-a.n)}
 const chips=(k,o=0)=>{const g=groups(k);return g.length?`<div class="chips">${g.map((x,i)=>`<button ${at(k,nk(x.v))} class="${x.n>1?'big':''}" ${col(i+o)}>${esc(x.v)}${x.n>1?`<em>${x.n}명</em>`:''}</button>`).join('')}</div>`:'<p class="empty">아직 답이 없어요.</p>'};
 const mb=()=>S.rows.map(r=>(r.mbti.toUpperCase().match(/[EI][SN][TF][JP]/)||[])[0]).filter(Boolean);
-function board(){const m=mb(),ax=[['I','E','--sky','--pink'],['N','S','--yel','--mint'],['F','T','--pink','--sky'],['P','J','--lime','--org']];
+function board(){const m=mb(),ax=['IE','NS','FT','PJ'].map(([a,b])=>[a,b,MBTI_COLOR[a],MBTI_COLOR[b]]);
  const bar=ax.map(([a,b,ca,cb],i)=>{const x=m.filter(t=>t[i]===a).length,y=m.length-x;return`<div class="bar"><button ${at('mbti',a)} style="flex:${x} 1 0;${x?'min-width:76px':'display:none'};background:var(${ca})">${a} ${x}명</button><button ${at('mbti',b)} style="flex:${y} 1 0;${y?'min-width:76px':'display:none'};background:var(${cb});${x?'':'border:0'}">${b} ${y}명</button></div>`}).join('');
  const t={};m.forEach(x=>t[x]=(t[x]||0)+1);
  const box=(cls,h,b)=>`<div class="card ${cls}"><h2>${h}</h2>${b}</div>`;
  $('info').innerHTML=`<button ${at('all','')} class="card hero w4"><span>오늘 만난</span><b>${S.rows.length}</b><span>명의 새 친구</span></button>`
  +box('w8','우리의 MBTI',m.length?`<div class="ax">${bar}</div><div class="chips types">${Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([k,n],i)=>`<button ${at('mbti',k)} ${col(i)}>${k}${n>1?`<em>${n}명</em>`:''}</button>`).join('')}</div>`:'<p class="empty">아직 답이 없어요.</p>')
- +box('w12','나는 이쪽이 좋아요',`<div class="two">${CHOICE.map(([k,a,b],i)=>{const x=S.rows.filter(r=>r[k]===a).length,y=S.rows.filter(r=>r[k]===b).length,c=(v,n,j)=>`<button ${at(k,v)} style="flex:${n} 1 0;${n?'':'display:none;'}background:var(${C[(i*2+j)%6]})">${esc(v)} <em>${n}명</em></button>`;return x+y?`<div class="bar">${c(a,x,0)}${c(b,y,1)}</div>`:`<p class="empty">${esc(a)}, ${esc(b)}: 아직 답이 없어요.</p>`}).join('')}</div>`)
- +TEXT.map(([k,,h],i)=>box('',esc(h),chips(k,i))).join('')}
+ +(CHOICE.length?box('w12','나는 이쪽이 좋아요',`<div class="two">${CHOICE.map(([k,a,b],i)=>{const x=S.rows.filter(r=>r[k]===a).length,y=S.rows.filter(r=>r[k]===b).length,c=(v,n,j)=>`<button ${at(k,v)} style="flex:${n} 1 0;${n?'':'display:none;'}background:var(${C[(i*2+j)%6]})">${esc(v)} <em>${n}명</em></button>`;return x+y?`<div class="bar">${c(a,x,0)}${c(b,y,1)}</div>`:`<p class="empty">${esc(a)}, ${esc(b)}: 아직 답이 없어요.</p>`}).join('')}</div>`):'')
+ +TEXT.map(([k,,h],i)=>box('w4',esc(h),chips(k,i))).join('')}
 // 항목을 누르면 그 답을 쓴 사람의 카드를 연다. 여러 명이면 이름부터 고른다.
 let who=[],title='';
 const person=r=>{$('pbox').innerHTML=`<h2 class="pn">${esc(r.name)}</h2><p class="tags">${['mbti',...CHOICE.map(c=>c[0])].filter(k=>r[k]).map((k,i)=>`<span ${col(i)}>${esc(r[k])}</span>`).join('')}</p><dl>${TEXT.filter(t=>r[t[0]]).map((t,i)=>`<div ${col(i+1)}><dt>${esc(t[1])}</dt><dd>${esc(r[t[0]])}</dd></div>`).join('')}</dl><div class="row">${who.length>1?'<button data-back>다른 사람 보기</button>':''}<button class="go" data-close>닫기</button></div>`;$('pbox').scrollTop=0};

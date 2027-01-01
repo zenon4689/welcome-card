@@ -10,7 +10,7 @@ legend{float:left;width:100%;padding:0}legend,.f>span{font:400 21px/1.3 Jua,"Mal
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.two:last-of-type{margin-bottom:0}
 .two label{position:relative;display:block}.two input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .two span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;text-align:center;border:2.5px solid var(--ink);border-radius:13px;padding:6px;font-size:16px}.two b{font:400 23px/1 Jua,sans-serif}
-.two label:first-child input:checked+span{background:var(--yel)}.two label:last-child input:checked+span{background:var(--sky)}.two input:focus-visible+span{outline:4px solid var(--org)}
+.two label:first-child input:checked+span{background:var(--pick,var(--yel))}.two label:last-child input:checked+span{background:var(--pick,var(--sky))}.two input:focus-visible+span{outline:4px solid var(--org)}
 .hint{margin:10px 0 0;font-size:15px;color:#5c5478}.req{background:var(--pink)}
 #send{width:100%;font-size:24px;min-height:62px;box-shadow:5px 5px 0 var(--ink)}
 .msg{color:#fff;text-align:center}#done{text-align:center;padding:34px 20px}#done h2{font-size:34px;margin-bottom:12px}#done p{margin:6px 0 20px}
@@ -21,10 +21,11 @@ legend{float:left;width:100%;padding:0}legend,.f>span{font:400 21px/1.3 Jua,"Mal
 </main><script src="config.js"></script><script src="fields.js"></script><script src="crypto.js"></script><script src="mqtt.js"></script><script>{
 const $=i=>document.getElementById(i),KEY='welcome-card',PUB=/^[\w-]{87}$/.test(location.hash.slice(1))?location.hash.slice(1):'';
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');const M=[['E','밖에서 충전','I','혼자 충전'],['S','현실적','N','상상력'],['T','논리 먼저','F','공감 먼저'],['J','계획형','P','즉흥형']];
-const two=(n,a,at,b,bt)=>`<div class="two"><label><input type="radio" name="${n}" value="${a}"><span>${at}</span></label><label><input type="radio" name="${n}" value="${b}"><span>${bt}</span></label></div>`;
+const pc=v=>MBTI_COLOR[v]?` style="--pick:var(${MBTI_COLOR[v]})"`:'';
+const two=(n,a,at,b,bt)=>`<div class="two"><label><input type="radio" name="${n}" value="${a}"><span${pc(a)}>${at}</span></label><label><input type="radio" name="${n}" value="${b}"><span${pc(b)}>${bt}</span></label></div>`;
 $('form').innerHTML=`<label class="f req"><span>이름</span><input type="text" name="name" maxlength="20" autocomplete="name" required></label>
 <fieldset><legend>내 MBTI는</legend>${M.map(([a,x,b,y],i)=>two('m'+i,a,`<b>${a}</b>${x}`,b,`<b>${b}</b>${y}`)).join('')}<p class="hint">잘 모르면 비워 두세요. 네 줄을 모두 골라야 저장돼요.</p></fieldset>
-<fieldset><legend>나는 둘 중에</legend>${CHOICE.map(([k,a,b])=>two(k,a,esc(a),b,esc(b))).join('')}</fieldset>
+${CHOICE.length?`<fieldset><legend>나는 둘 중에</legend>${CHOICE.map(([k,a,b])=>two(k,a,esc(a),b,esc(b))).join('')}</fieldset>`:''}
 ${TEXT.map(([k,q,,ex])=>`<label class="f"><span>${esc(q)}</span><input type="text" name="${k}" maxlength="40" placeholder="예: ${esc(ex)}"></label>`).join('')}
 <button class="go" id="send">보내기</button><p class="msg" id="msg" aria-live="polite"></p>`;
 const f=$('form'),st={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
