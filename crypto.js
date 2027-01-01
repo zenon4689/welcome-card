@@ -10,7 +10,7 @@ window.Card = (() => {
       const k = await S.generateKey(EC, true, ['deriveKey']);
       return { pub: b64(await S.exportKey('raw', k.publicKey)), priv: await S.exportKey('jwk', k.privateKey) };
     },
-    async topic(pub) { return 'card' + b64(await S.digest('SHA-256', bin(pub))).replace(/[-_]/g, 'x').slice(0, 28); },
+    async hash(text) { return 'card' + b64(await S.digest('SHA-256', new TextEncoder().encode(text))).replace(/[-_]/g, 'x').slice(0, 28); },
     async seal(pub, obj) {
       const k = await S.generateKey(EC, false, ['deriveKey']), iv = crypto.getRandomValues(new Uint8Array(12));
       const body = await S.encrypt({ name: 'AES-GCM', iv }, await aes(await imp(bin(pub)), k.privateKey), new TextEncoder().encode(JSON.stringify(obj)));

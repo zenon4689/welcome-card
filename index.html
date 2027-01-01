@@ -18,7 +18,7 @@ legend{float:left;width:100%;padding:0}legend,.f>span{font:400 21px/1.3 Jua,"Mal
 <h1>신입생 소개 카드</h1><p class="sub" id="sub">쓰고 싶은 것만 다섯 개 이상 적어 주세요.<br>적은 내용은 환영회에서 함께 봐요.</p>
 <form id="form" novalidate></form>
 <div class="card" id="done" hidden><h2>잘 받았어요!</h2><p>이제 앞 화면을 봐 주세요.</p><button id="edit">고쳐 쓰기</button></div>
-</main><script src="config.js"></script><script src="crypto.js"></script><script>{
+</main><script src="config.js"></script><script src="crypto.js"></script><script src="mqtt.js"></script><script>{
 const $=i=>document.getElementById(i),KEY='welcome-card',PUB=/^[\w-]{87}$/.test(location.hash.slice(1))?location.hash.slice(1):'';
 const Q=[['into','요즘 빠져 있는 것은','방탈출, 러닝, 드라마'],['food','매일 먹을 수 있는 음식은','떡볶이'],['song','요즘 자주 듣는 노래는','노래 제목이나 가수'],['rest','쉬는 날 주로 하는 일은','낮잠, 카페 가기'],['good','은근히 잘하는 것은','사진 찍어 주기'],['year','올해 꼭 해 보고 싶은 것은','혼자 기차 여행'],['group','청년부에서 해 보고 싶은 것은','보드게임, 맛집 탐방'],['talk','나에게 이 얘기로 말 걸어 주세요','강아지 좋아해요?']];
 const M=[['E','밖에서 충전','I','혼자 충전'],['S','현실적','N','상상력'],['T','논리 먼저','F','공감 먼저'],['J','계획형','P','즉흥형']];
@@ -39,8 +39,12 @@ f.addEventListener('submit',async e=>{e.preventDefault();const v=vals(),say=t=>{
  const n=Object.entries(d).filter(([k,x])=>k!=='name'&&x.trim()).length;if(!n){say('이름 말고 하나 이상 더 적어 주세요.');return}
  if(!PUB){say('MC 화면의 QR 코드를 다시 찍어 주세요.');return}
  $('send').disabled=true;say('보내는 중이에요.');
- try{const c=new AbortController,t=setTimeout(()=>c.abort(),20000);const r=await fetch(window.RELAY+'/'+await Card.topic(PUB),{method:'POST',body:await Card.seal(PUB,{id:s.id,data:d}),signal:c.signal});clearTimeout(t);if(!r.ok)throw r.status;s.v=v;s.sent=PUB;st.set(s);say('');view(true)}
- catch(x){say(x===429?'한꺼번에 많이 보내고 있어요. 10초 뒤에 다시 눌러 주세요.':'보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')}$('send').disabled=false});
+ s.n=(s.n||0)+1;st.set(s);
+ try{await send(await Card.hash(PUB)+'/'+await Card.hash(s.id),await Card.seal(PUB,{id:s.id,n:s.n,data:d}));s.v=v;s.sent=PUB;st.set(s);say('');view(true)}
+ catch(x){say('보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')}$('send').disabled=false});
+// 중계 서버 중 하나라도 받으면 성공. retain으로 보내 MC 화면이 닫혀 있어도 나중에 받게 합니다.
+const send=(topic,text)=>{const all=window.RELAYS.map(u=>new Promise((ok,no)=>{const c=mqtt.connect(u,{connectTimeout:12000,reconnectPeriod:0});const end=f=>()=>{clearTimeout(t);c.end();f()};const t=setTimeout(end(no),15000);
+ c.on('connect',()=>c.publish(topic,text,{qos:1,retain:true},e=>end(e?no:ok)()));c.on('error',end(no));c.on('close',()=>no())}));return Promise.any(all)};
 const view=d=>{f.hidden=$('sub').hidden=d;$('done').hidden=!d;scrollTo(0,0)};
 $('edit').onclick=()=>view(false);if(s.sent&&s.sent===PUB)view(true);if(!PUB)$('msg').textContent='MC 화면의 QR 코드를 찍어야 보낼 수 있어요.';addEventListener('hashchange',()=>location.reload());
 }</script></body></html>
